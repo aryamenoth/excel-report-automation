@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated HR Data Reporting System – Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue-900: #1e3a5f; --blue-800: #1e40af; --blue-700: #1d4ed8;
+    --blue-600: #2563eb; --blue-500: #3b82f6; --blue-400: #60a5fa;
+    --blue-300: #93c5fd; --blue-200: #bfdbfe; --blue-100: #dbeafe; --blue-50: #eff6ff;
+    --gray-900: #111827; --gray-800: #1f2937; --gray-700: #374151;
+    --gray-600: #4b5563; --gray-500: #6b7280; --gray-400: #9ca3af;
+    --gray-300: #d1d5db; --gray-200: #e5e7eb; --gray-100: #f3f4f6; --gray-50: #f9fafb;
+    --white: #ffffff; --sky: #0ea5e9;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--gray-50); color: var(--gray-800); line-height: 1.6; }
+
+  /* ── Sticky Nav ── */
+  .top-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--gray-200);
+    transition: box-shadow 0.3s;
+  }
+  .top-nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; height: 60px;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-brand-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--blue-600), var(--blue-400));
+    display: flex; align-items: center; justify-content: center; color: white;
+  }
+  .nav-brand-text { font-size: 15px; font-weight: 700; color: var(--blue-900); }
+  .nav-links { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-link {
+    padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500;
+    color: var(--gray-500); text-decoration: none; white-space: nowrap; transition: all 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--blue-700); background: var(--blue-50); }
+  .nav-mobile-btn {
+    display: none; width: 36px; height: 36px; border: none; background: var(--gray-100);
+    border-radius: 8px; cursor: pointer; align-items: center; justify-content: center; color: var(--gray-600);
+  }
+
+  /* ── Mobile Menu ── */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: all; }
+  .mobile-menu-panel {
+    position: absolute; top: 0; right: 0; width: 280px; height: 100%;
+    background: white; padding: 24px; transform: translateX(100%); transition: transform 0.3s;
+    overflow-y: auto;
+  }
+  .mobile-menu.open .mobile-menu-panel { transform: translateX(0); }
+  .mobile-menu-close {
+    width: 32px; height: 32px; border: none; background: var(--gray-100);
+    border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--gray-600); margin-bottom: 20px; margin-left: auto;
+  }
+  .mobile-menu a {
+    display: block; padding: 12px 16px; border-radius: 8px; font-size: 14px;
+    font-weight: 500; color: var(--gray-700); text-decoration: none; transition: all 0.2s;
+  }
+  .mobile-menu a:hover { background: var(--blue-50); color: var(--blue-700); }
+
+  /* ── Sections ── */
+  .section { padding: 80px 24px; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-alt { background: var(--white); }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--blue-600);
+    text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 42px); font-weight: 700; color: var(--blue-900);
+    line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px;
+  }
+  .section-desc {
+    font-size: 16px; color: var(--gray-500); max-width: 640px; line-height: 1.7;
+  }
+  .section-header { margin-bottom: 48px; }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative; padding: 140px 24px 100px; text-align: center;
+    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 50%, var(--blue-600) 100%);
+    color: white; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2); padding: 8px 20px;
+    border-radius: 30px; font-size: 13px; color: rgba(255,255,255,0.9);
+    font-weight: 500; margin-bottom: 28px;
+  }
+  .hero-title {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.03em; margin-bottom: 18px;
+  }
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 20px); color: rgba(255,255,255,0.7);
+    max-width: 600px; margin: 0 auto 48px; line-height: 1.6;
+  }
+  .hero-stats {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+    padding: 20px 28px; min-width: 130px;
+  }
+  .hero-stat-num { font-size: 28px; font-weight: 700; }
+  .hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; font-weight: 500; }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px;
+    padding: 28px; transition: all 0.3s;
+  }
+  .card:hover { border-color: var(--blue-300); box-shadow: 0 8px 30px rgba(37,99,235,0.08); }
+  .card-gray { background: var(--gray-50); }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--blue-100);
+    display: flex; align-items: center; justify-content: center; color: var(--blue-600); margin-bottom: 16px;
+  }
+  .card h3 { font-size: 18px; font-weight: 600; color: var(--gray-800); margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--gray-500); line-height: 1.7; }
+
+  /* ── Bullet List ── */
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .bullet-list li {
+    display: flex; align-items: flex-start; gap: 12px; font-size: 15px;
+    color: var(--gray-600); line-height: 1.65;
+  }
+  .bullet-icon {
+    width: 26px; height: 26px; border-radius: 7px; background: var(--blue-100);
+    color: var(--blue-600); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .bullet-list strong { color: var(--gray-800); }
+
+  /* ── Workflow Horizontal ── */
+  .workflow-h {
+    display: flex; align-items: stretch; gap: 0; overflow-x: auto;
+    padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--gray-300) transparent;
+  }
+  .workflow-h::-webkit-scrollbar { height: 4px; }
+  .workflow-h::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+  .wf-step {
+    flex-shrink: 0; background: var(--gray-50); border: 1.5px solid var(--gray-200);
+    border-radius: 12px; padding: 20px; text-align: center; min-width: 155px; transition: all 0.3s;
+  }
+  .wf-step:hover { border-color: var(--blue-400); background: var(--blue-50); }
+  .wf-step-icon {
+    width: 38px; height: 38px; border-radius: 10px; margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wf-step-label { font-size: 12px; font-weight: 500; color: var(--gray-700); line-height: 1.5; }
+  .wf-arrow {
+    display: flex; align-items: center; color: var(--blue-400); padding: 0 4px; flex-shrink: 0;
+  }
+  .wf-step.red { border-color: #fca5a5; background: #fef2f2; }
+  .wf-step.red .wf-step-icon { background: #fecaca; color: #dc2626; }
+  .wf-step.green { border-color: #86efac; background: #f0fdf4; }
+  .wf-step.green .wf-step-icon { background: #bbf7d0; color: #16a34a; }
+  .wf-step.green + .wf-arrow, .wf-arrow.green-arrow { color: #22c55e; }
+
+  /* ── User Flow Vertical ── */
+  .flow-v { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 420px; margin: 0 auto; }
+  .flow-node {
+    padding: 14px 32px; border-radius: 12px; font-size: 14px; font-weight: 500;
+    text-align: center; width: 100%; transition: all 0.3s; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .flow-node:hover { transform: scale(1.02); }
+  .flow-start { background: var(--blue-600); color: white; border-radius: 30px; }
+  .flow-end { background: var(--gray-800); color: white; border-radius: 30px; }
+  .flow-process { background: var(--blue-50); border: 1.5px solid var(--blue-300); color: var(--blue-800); }
+  .flow-arrow-down { color: var(--blue-400); padding: 2px 0; }
+
+  /* ── Table ── */
+  .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--gray-200); }
+  .compare-table thead th { background: var(--blue-800); color: white; padding: 16px 20px; font-size: 14px; font-weight: 600; text-align: left; }
+  .compare-table tbody td { padding: 16px 20px; font-size: 14px; border-bottom: 1px solid var(--gray-200); color: var(--gray-700); }
+  .compare-table tbody tr:last-child td { border-bottom: none; }
+  .compare-table tbody tr:nth-child(even) { background: var(--gray-50); }
+  .tag-before { display: inline-flex; align-items: center; gap: 6px; background: #fef2f2; color: #dc2626; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+  .tag-after { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; color: #16a34a; padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 16px; }
+
+  /* ── Wireframes ── */
+  .wireframe { background: var(--gray-50); border: 2px solid var(--gray-300); border-radius: 12px; overflow: hidden; }
+  .wf-header { height: 38px; background: var(--gray-200); display: flex; align-items: center; padding: 0 14px; gap: 5px; }
+  .wf-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gray-400); }
+  .wf-header span { margin-left: 8px; font-size: 11px; color: var(--gray-500); font-weight: 500; }
+  .wf-body { padding: 18px; min-height: 200px; }
+  .wf-block { background: var(--gray-200); border-radius: 6px; margin-bottom: 10px; }
+  .wf-line { height: 8px; background: var(--gray-200); border-radius: 4px; margin-bottom: 7px; }
+  .wf-btn { display: inline-block; background: var(--gray-300); border-radius: 6px; padding: 8px 18px; font-size: 11px; color: var(--gray-500); font-weight: 500; }
+
+  /* ── Tags ── */
+  .tag-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+    border-radius: 10px; font-size: 14px; font-weight: 500;
+    background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-700);
+    transition: all 0.2s;
+  }
+  .tag-pill:hover { background: var(--blue-100); border-color: var(--blue-400); }
+
+  /* ── Skill Bars ── */
+  .skill-wrap { margin-bottom: 18px; }
+  .skill-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--gray-700); }
+  .skill-bar { height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+  .skill-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue-600), var(--blue-400)); width: 0; transition: width 1s ease; }
+
+  /* ── Conclusion ── */
+  .conclusion-box {
+    background: linear-gradient(135deg, var(--blue-50), var(--blue-100));
+    border: 1px solid var(--blue-200); border-radius: 20px; padding: 40px;
+    text-align: center; margin-bottom: 48px;
+  }
+  .conclusion-box p { color: var(--blue-800); font-size: 18px; font-weight: 500; line-height: 1.7; max-width: 800px; margin: 0 auto; }
+
+  /* ── Footer ── */
+  .site-footer { background: var(--gray-900); color: rgba(255,255,255,0.5); text-align: center; padding: 32px 24px; font-size: 13px; }
+
+  /* ── Scroll Reveal ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1), transform 0.7s cubic-bezier(0.4,0,0.2,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ── Highlight Card ── */
+  .highlight-card {
+    background: linear-gradient(135deg, var(--blue-50), white);
+    border: 1px solid var(--blue-200); border-radius: 16px; padding: 28px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .highlight-card-icon {
+    width: 52px; height: 52px; border-radius: 14px; background: var(--blue-600);
+    display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-5 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-mobile-btn { display: flex; }
+    .mobile-menu { display: block; }
+    .section { padding: 56px 20px; }
+    .section-header { margin-bottom: 32px; }
+    .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    .hero { padding: 120px 20px 70px; }
+    .hero-stats { gap: 10px; }
+    .hero-stat { padding: 14px 18px; min-width: 100px; }
+    .hero-stat-num { font-size: 22px; }
+    .conclusion-box { padding: 28px 20px; }
+    .conclusion-box p { font-size: 15px; }
+    .highlight-card { flex-direction: column; text-align: center; }
+    .compare-table thead th, .compare-table tbody td { padding: 12px 14px; font-size: 12px; }
+    .wf-step { min-width: 130px; padding: 14px; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 28px; }
+    .hero-sub { font-size: 15px; }
+    .hero-stats { flex-direction: column; align-items: center; }
+    .hero-stat { width: 100%; max-width: 220px; }
+    .flow-node { padding: 12px 20px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Sticky Navigation ── -->
+<nav class="top-nav" id="topNav">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-brand">
+      <div class="nav-brand-icon"><i data-lucide="briefcase" style="width:18px;height:18px"></i></div>
+      <span class="nav-brand-text">HR Reporting</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#overview" class="nav-link">Overview</a>
+      <a href="#problem" class="nav-link">Problem</a>
+      <a href="#objectives" class="nav-link">Objectives</a>
+      <a href="#requirements" class="nav-link">Requirements</a>
+      <a href="#workflows" class="nav-link">Workflows</a>
+      <a href="#comparison" class="nav-link">Comparison</a>
+      <a href="#wireframes" class="nav-link">Wireframes</a>
+      <a href="#technology" class="nav-link">Technology</a>
+      <a href="#ba-perspective" class="nav-link">BA View</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#future" class="nav-link">Future</a>
+      <a href="#conclusion" class="nav-link">Conclusion</a>
+    </div>
+    <button class="nav-mobile-btn" id="mobileMenuBtn" aria-label="Menu">
+      <i data-lucide="menu" style="width:20px;height:20px"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-panel">
+    <button class="mobile-menu-close" id="mobileMenuClose"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+    <a href="#overview" class="mobile-nav-link">Overview</a>
+    <a href="#problem" class="mobile-nav-link">Problem</a>
+    <a href="#objectives" class="mobile-nav-link">Objectives</a>
+    <a href="#requirements" class="mobile-nav-link">Requirements</a>
+    <a href="#workflows" class="mobile-nav-link">Workflows</a>
+    <a href="#user-flow" class="mobile-nav-link">User Flow</a>
+    <a href="#comparison" class="mobile-nav-link">Comparison</a>
+    <a href="#wireframes" class="mobile-nav-link">Wireframes</a>
+    <a href="#technology" class="mobile-nav-link">Technology</a>
+    <a href="#ba-perspective" class="mobile-nav-link">BA Perspective</a>
+    <a href="#skills" class="mobile-nav-link">Skills</a>
+    <a href="#future" class="mobile-nav-link">Future</a>
+    <a href="#conclusion" class="mobile-nav-link">Conclusion</a>
+  </div>
+</div>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-badge">
+    <i data-lucide="layers" style="width:14px;height:14px"></i>
+    Case Study Presentation
+  </div>
+  <h1 class="hero-title">Automated HR Data<br>Reporting System</h1>
+  <p class="hero-sub">Workflow Automation & Reporting Optimization</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">5x</div><div class="hero-stat-label">Faster Reports</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">100%</div><div class="hero-stat-label">Automated</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">0</div><div class="hero-stat-label">Manual Errors</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-label">Workflow Steps</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ OVERVIEW ═══════════════════ -->
+<section class="section section-alt" id="overview">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Project Overview</div>
+      <h2 class="section-title">Understanding the Reporting Landscape</h2>
+      <p class="section-desc">A closer look at existing HR reporting challenges and the automation opportunity.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon"><i data-lucide="repeat" style="width:20px;height:20px"></i></div>
+        <h3>Repetitive Processes</h3>
+        <p>HR reporting processes were highly repetitive, requiring the same data cleaning and formatting steps every reporting cycle with minimal variation.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div class="card-icon"><i data-lucide="table" style="width:20px;height:20px"></i></div>
+        <h3>Manual Excel Work</h3>
+        <p>Teams relied heavily on manual Excel operations—copy-pasting data, applying formulas, and formatting reports by hand each time.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div class="card-icon"><i data-lucide="zap" style="width:20px;height:20px"></i></div>
+        <h3>Automation Solution</h3>
+        <p>The project automates data cleaning, validation, deduplication, and report generation into a single streamlined workflow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ BUSINESS PROBLEM ═══════════════════ -->
+<section class="section" id="problem">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Business Problem</div>
+      <h2 class="section-title">Key Pain Points in HR Reporting</h2>
+      <p class="section-desc">Identifying the core issues that drove the need for workflow automation.</p>
+    </div>
+    <div class="grid-5">
+      <div class="card reveal reveal-delay-1" style="text-align:center;">
+        <div class="card-icon" style="margin:0 auto 14px;"><i data-lucide="eraser" style="width:20px;height:20px"></i></div>
+        <h3 style="font-size:15px;">Manual Cleaning</h3>
+        <p style="font-size:13px;">Data cleaned entirely by hand, step by step</p>
+      </div>
+      <div class="card reveal reveal-delay-2" style="text-align:center;">
+        <div class="card-icon" style="margin:0 auto 14px;"><i data-lucide="copy" style="width:20px;height:20px"></i></div>
+        <h3 style="font-size:15px;">Repetitive Excel</h3>
+        <p style="font-size:13px;">Same operations repeated every cycle</p>
+      </div>
+      <div class="card reveal reveal-delay-3" style="text-align:center;">
+        <div class="card-icon" style="margin:0 auto 14px;"><i data-lucide="shuffle" style="width:20px;height:20px"></i></div>
+        <h3 style="font-size:15px;">Inconsistent Data</h3>
+        <p style="font-size:13px;">Datasets varied in format across periods</p>
+      </div>
+      <div class="card reveal reveal-delay-4" style="text-align:center;">
+        <div class="card-icon" style="margin:0 auto 14px;"><i data-lucide="clock" style="width:20px;height:20px"></i></div>
+        <h3 style="font-size:15px;">Time Consuming</h3>
+        <p style="font-size:13px;">Hours spent generating each report</p>
+      </div>
+      <div class="card reveal reveal-delay-5" style="text-align:center;">
+        <div class="card-icon" style="margin:0 auto 14px;"><i data-lucide="alert-triangle" style="width:20px;height:20px"></i></div>
+        <h3 style="font-size:15px;">Error Prone</h3>
+        <p style="font-size:13px;">High risk of human errors</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ OBJECTIVES ═══════════════════ -->
+<section class="section section-alt" id="objectives">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Project Objective</div>
+      <h2 class="section-title">What We Set Out to Achieve</h2>
+      <p class="section-desc">Clear, measurable goals to guide the automation initiative.</p>
+    </div>
+    <div class="grid-2">
+      <div class="reveal reveal-delay-1">
+        <ul class="bullet-list">
+          <li>
+            <span class="bullet-icon"><i data-lucide="workflow" style="width:14px;height:14px"></i></span>
+            <span><strong>Automate HR Reporting Workflows</strong> — Replace manual processes with an end-to-end automated pipeline from upload to final export</span>
+          </li>
+          <li>
+            <span class="bullet-icon"><i data-lucide="trending-up" style="width:14px;height:14px"></i></span>
+            <span><strong>Improve Reporting Efficiency</strong> — Reduce the time required to generate complete HR reports significantly</span>
+          </li>
+          <li>
+            <span class="bullet-icon"><i data-lucide="minus-circle" style="width:14px;height:14px"></i></span>
+            <span><strong>Reduce Repetitive Manual Tasks</strong> — Eliminate copy-paste operations, manual sorting, and hand-formatted summaries</span>
+          </li>
+          <li>
+            <span class="bullet-icon"><i data-lucide="check-square" style="width:14px;height:14px"></i></span>
+            <span><strong>Standardize Processes</strong> — Establish consistent validation rules, formatting standards, and reporting structures</span>
+          </li>
+        </ul>
+      </div>
+      <div class="reveal reveal-delay-2" style="display:flex;flex-direction:column;gap:20px;justify-content:center;">
+        <div class="highlight-card">
+          <div class="highlight-card-icon"><i data-lucide="target" style="width:24px;height:24px"></i></div>
+          <div>
+            <div style="font-size:18px;font-weight:700;color:var(--blue-700);margin-bottom:4px;">Primary Goal</div>
+            <p style="font-size:14px;color:var(--blue-800);font-weight:500;line-height:1.6;">Transform the HR reporting process from a manual, error-prone operation into a reliable, automated workflow.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:14px;">
+          <div class="card card-gray" style="text-align:center;padding:22px;">
+            <div style="font-size:30px;font-weight:700;color:var(--blue-700);">4</div>
+            <div style="font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin-top:4px;">Objectives</div>
+          </div>
+          <div class="card card-gray" style="text-align:center;padding:22px;">
+            <div style="font-size:30px;font-weight:700;color:var(--blue-700);">1</div>
+            <div style="font-size:11px;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin-top:4px;">Unified Solution</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ REQUIREMENTS ═══════════════════ -->
+<section class="section" id="requirements">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Requirement Analysis</div>
+      <h2 class="section-title">Functional Requirements</h2>
+      <p class="section-desc">Core capabilities the automated system must deliver.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal reveal-delay-1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">1</div>
+          <h3 style="font-size:15px;margin:0;">Upload Datasets</h3>
+        </div>
+        <p style="font-size:13px;">Accept HR datasets in standard formats for processing through the automated pipeline.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">2</div>
+          <h3 style="font-size:15px;margin:0;">Validate Records</h3>
+        </div>
+        <p style="font-size:13px;">Automatically validate data integrity, check field completeness, and flag anomalies.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">3</div>
+          <h3 style="font-size:15px;margin:0;">Remove Duplicates</h3>
+        </div>
+        <p style="font-size:13px;">Identify and eliminate duplicate employee records using defined matching criteria.</p>
+      </div>
+      <div class="card reveal reveal-delay-1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">4</div>
+          <h3 style="font-size:15px;margin:0;">Handle Missing Values</h3>
+        </div>
+        <p style="font-size:13px;">Apply consistent strategies for handling missing or incomplete data fields.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">5</div>
+          <h3 style="font-size:15px;margin:0;">Department Summaries</h3>
+        </div>
+        <p style="font-size:13px;">Generate department-wise aggregated summaries automatically from cleaned data.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:var(--blue-600);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">6</div>
+          <h3 style="font-size:15px;margin:0;">Export Reports</h3>
+        </div>
+        <p style="font-size:13px;">Export structured, formatted Excel reports ready for stakeholder review.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ WORKFLOWS ═══════════════════ -->
+<section class="section section-alt" id="workflows">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Workflow Analysis</div>
+      <h2 class="section-title">Manual vs. Automated Workflow</h2>
+      <p class="section-desc">Side-by-side comparison of the current and proposed processes.</p>
+    </div>
+
+    <!-- Manual -->
+    <div class="reveal reveal-delay-1" style="margin-bottom:48px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <span class="tag-before" style="font-size:13px;"><i data-lucide="alert-circle" style="width:14px;height:14px"></i> Current State — Manual</span>
+      </div>
+      <div class="workflow-h">
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="database" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">HR team collects datasets</div>
+        </div>
+        <div class="wf-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="eraser" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Data cleaned manually</div>
+        </div>
+        <div class="wf-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="search" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Duplicates checked manually</div>
+        </div>
+        <div class="wf-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="file-spreadsheet" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Reports prepared in Excel</div>
+        </div>
+        <div class="wf-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="layers" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Dept summaries created manually</div>
+        </div>
+        <div class="wf-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step red">
+          <div class="wf-step-icon"><i data-lucide="refresh-cw" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Repeated every cycle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Automated -->
+    <div class="reveal reveal-delay-2">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <span class="tag-after" style="font-size:13px;"><i data-lucide="check-circle" style="width:14px;height:14px"></i> Future State — Automated</span>
+      </div>
+      <div class="workflow-h">
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="upload" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">HR dataset uploaded</div>
+        </div>
+        <div class="wf-arrow green-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="cpu" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">System processes data</div>
+        </div>
+        <div class="wf-arrow green-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="filter" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Duplicates removed</div>
+        </div>
+        <div class="wf-arrow green-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="git-pull-request" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Missing values handled</div>
+        </div>
+        <div class="wf-arrow green-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="bar-chart-3" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Dept summaries generated</div>
+        </div>
+        <div class="wf-arrow green-arrow"><i data-lucide="chevron-right" style="width:22px;height:22px"></i></div>
+        <div class="wf-step green">
+          <div class="wf-step-icon"><i data-lucide="download" style="width:18px;height:18px"></i></div>
+          <div class="wf-step-label">Excel reports exported</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ USER FLOW ═══════════════════ -->
+<section class="section" id="user-flow">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-header reveal">
+      <div class="section-label">User Flow</div>
+      <h2 class="section-title">End-to-End User Flow</h2>
+      <p class="section-desc" style="margin:0 auto;">Step-by-step user journey through the automated system.</p>
+    </div>
+    <div class="flow-v reveal reveal-delay-1">
+      <div class="flow-node flow-start">Start</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-process"><i data-lucide="upload" style="width:16px;height:16px"></i> Upload Dataset</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-process"><i data-lucide="shield-check" style="width:16px;height:16px"></i> Validate Records</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-process"><i data-lucide="settings" style="width:16px;height:16px"></i> Process & Clean Data</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-process"><i data-lucide="bar-chart-3" style="width:16px;height:16px"></i> Generate Summaries</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-process"><i data-lucide="download" style="width:16px;height:16px"></i> Export Final Report</div>
+      <div class="flow-arrow-down"><i data-lucide="arrow-down" style="width:20px;height:20px"></i></div>
+      <div class="flow-node flow-end">End</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ COMPARISON ═══════════════════ -->
+<section class="section section-alt" id="comparison">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Process Improvements</div>
+      <h2 class="section-title">Before vs. After Comparison</h2>
+      <p class="section-desc">Measurable improvements achieved through workflow automation.</p>
+    </div>
+    <div class="table-scroll reveal reveal-delay-1">
+      <table class="compare-table">
+        <thead>
+          <tr><th style="width:28%;">Aspect</th><th style="width:36%;">Before (Manual)</th><th style="width:36%;">After (Automated)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;color:var(--gray-800);">Data Cleaning</td>
+            <td><span class="tag-before"><i data-lucide="x" style="width:12px;height:12px"></i> Manual cleaning effort</span></td>
+            <td><span class="tag-after"><i data-lucide="check" style="width:12px;height:12px"></i> Automated processing</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--gray-800);">Excel Operations</td>
+            <td><span class="tag-before"><i data-lucide="x" style="width:12px;height:12px"></i> Repetitive Excel work</span></td>
+            <td><span class="tag-after"><i data-lucide="check" style="width:12px;height:12px"></i> Faster report generation</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--gray-800);">Data Validation</td>
+            <td><span class="tag-before"><i data-lucide="x" style="width:12px;height:12px"></i> Manual validation</span></td>
+            <td><span class="tag-after"><i data-lucide="check" style="width:12px;height:12px"></i> Structured validation workflow</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--gray-800);">Report Generation</td>
+            <td><span class="tag-before"><i data-lucide="x" style="width:12px;height:12px"></i> Time-consuming reporting</span></td>
+            <td><span class="tag-after"><i data-lucide="check" style="width:12px;height:12px"></i> Improved operational efficiency</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;color:var(--gray-800);">Error Rate</td>
+            <td><span class="tag-before"><i data-lucide="x" style="width:12px;height:12px"></i> High risk of errors</span></td>
+            <td><span class="tag-after"><i data-lucide="check" style="width:12px;height:12px"></i> Consistent, error-free output</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ WIREFRAMES ═══════════════════ -->
+<section class="section" id="wireframes">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Wireframe Mockups</div>
+      <h2 class="section-title">System Interface Concepts</h2>
+      <p class="section-desc">Grayscale wireframes illustrating key system screens.</p>
+    </div>
+    <div class="grid-3">
+      <!-- Upload -->
+      <div class="wireframe reveal reveal-delay-1">
+        <div class="wf-header"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span>Dataset Upload</span></div>
+        <div class="wf-body" style="text-align:center;">
+          <div class="wf-block" style="height:10px;width:55%;margin:0 auto 14px;"></div>
+          <div style="border:2px dashed var(--gray-300);border-radius:10px;padding:28px 14px;margin-bottom:14px;">
+            <i data-lucide="upload-cloud" style="width:30px;height:30px;color:var(--gray-400);margin-bottom:6px;"></i>
+            <div class="wf-line" style="width:65%;margin:0 auto 5px;"></div>
+            <div class="wf-line" style="width:45%;margin:0 auto;"></div>
+          </div>
+          <div class="wf-btn">Browse Files</div>
+          <div style="margin-top:14px;text-align:left;">
+            <div class="wf-line" style="width:35%;"></div>
+            <div style="background:var(--gray-200);border-radius:4px;height:28px;margin-top:6px;display:flex;align-items:center;padding:0 8px;">
+              <span style="font-size:9px;color:var(--gray-500);">hr_data_q1.xlsx</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Dashboard -->
+      <div class="wireframe reveal reveal-delay-2">
+        <div class="wf-header"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span>Processing Dashboard</span></div>
+        <div class="wf-body">
+          <div class="grid-2" style="gap:6px;margin-bottom:10px;">
+            <div style="background:var(--gray-200);border-radius:6px;padding:8px;text-align:center;">
+              <div style="font-size:16px;font-weight:700;color:var(--gray-500);">1,247</div>
+              <div style="font-size:8px;color:var(--gray-400);text-transform:uppercase;">Total Records</div>
+            </div>
+            <div style="background:var(--gray-200);border-radius:6px;padding:8px;text-align:center;">
+              <div style="font-size:16px;font-weight:700;color:var(--gray-500);">23</div>
+              <div style="font-size:8px;color:var(--gray-400);text-transform:uppercase;">Duplicates</div>
+            </div>
+          </div>
+          <div style="background:var(--gray-200);border-radius:4px;height:7px;margin-bottom:10px;overflow:hidden;">
+            <div style="background:var(--gray-400);height:100%;width:75%;border-radius:4px;"></div>
+          </div>
+          <div class="wf-line" style="width:55%;margin-bottom:8px;"></div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:10px;">
+            <tr><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:22px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:22px;background:var(--gray-100);"></td><td style="height:22px;background:var(--gray-100);"></td><td style="height:22px;background:var(--gray-100);"></td></tr>
+          </table>
+          <div class="wf-btn" style="width:100%;text-align:center;">Process Data</div>
+        </div>
+      </div>
+      <!-- Report -->
+      <div class="wireframe reveal reveal-delay-3">
+        <div class="wf-header"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div><span>Report Summary</span></div>
+        <div class="wf-body">
+          <div class="wf-line" style="width:45%;margin-bottom:10px;"></div>
+          <div style="display:flex;gap:5px;margin-bottom:10px;">
+            <div style="flex:1;background:var(--gray-200);border-radius:4px;height:50px;"></div>
+            <div style="flex:1;background:var(--gray-200);border-radius:4px;height:50px;"></div>
+            <div style="flex:1;background:var(--gray-200);border-radius:4px;height:50px;"></div>
+          </div>
+          <div class="wf-line" style="width:60%;margin-bottom:8px;"></div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:10px;">
+            <tr><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);padding-left:5px;font-size:8px;color:var(--gray-500);font-weight:600;">Department</td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);font-size:8px;color:var(--gray-500);font-weight:600;">Count</td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);font-size:8px;color:var(--gray-500);font-weight:600;">Avg Salary</td></tr>
+            <tr><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);padding-left:5px;font-size:8px;color:var(--gray-500);">Engineering</td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);padding-left:5px;font-size:8px;color:var(--gray-500);">Marketing</td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);padding-left:5px;font-size:8px;color:var(--gray-500);">Finance</td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td><td style="height:20px;border-bottom:1px solid var(--gray-200);background:var(--gray-100);"></td></tr>
+            <tr><td style="height:20px;background:var(--gray-100);padding-left:5px;font-size:8px;color:var(--gray-500);">HR</td><td style="height:20px;background:var(--gray-100);"></td><td style="height:20px;background:var(--gray-100);"></td></tr>
+          </table>
+          <div class="wf-btn" style="width:100%;text-align:center;">Export to Excel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TECHNOLOGY ═══════════════════ -->
+<section class="section section-alt" id="technology">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-header reveal">
+      <div class="section-label">Technology Stack</div>
+      <h2 class="section-title">Technologies & Tools Used</h2>
+      <p class="section-desc" style="margin:0 auto;">The technology foundation powering the automation solution.</p>
+    </div>
+    <div class="reveal reveal-delay-1" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:40px;">
+      <div class="tag-pill"><i data-lucide="code-2" style="width:18px;height:18px"></i> Python</div>
+      <div class="tag-pill"><i data-lucide="table-2" style="width:18px;height:18px"></i> Pandas</div>
+      <div class="tag-pill"><i data-lucide="file-spreadsheet" style="width:18px;height:18px"></i> MS Excel</div>
+      <div class="tag-pill"><i data-lucide="database" style="width:18px;height:18px"></i> Data Processing</div>
+      <div class="tag-pill"><i data-lucide="workflow" style="width:18px;height:18px"></i> Workflow Automation</div>
+      <div class="tag-pill"><i data-lucide="layout-dashboard" style="width:18px;height:18px"></i> Miro Diagrams</div>
+      <div class="tag-pill"><i data-lucide="sparkles" style="width:18px;height:18px"></i> AI Wireframe Tools</div>
+    </div>
+    <div class="reveal reveal-delay-2" style="max-width:700px;margin:0 auto;">
+      <div class="highlight-card" style="text-align:left;">
+        <div class="highlight-card-icon"><i data-lucide="info" style="width:24px;height:24px"></i></div>
+        <div>
+          <h3 style="margin-bottom:4px;">Technology Rationale</h3>
+          <p style="font-size:13px;color:var(--gray-600);">Python and Pandas were chosen for their powerful data manipulation capabilities, while Excel remains the standard output format for HR stakeholders. Miro and AI tools supported rapid workflow visualization and prototyping.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ BA PERSPECTIVE ═══════════════════ -->
+<section class="section" id="ba-perspective">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">BA Perspective</div>
+      <h2 class="section-title">Business Analysis Approach</h2>
+      <p class="section-desc">How business analysis principles guided this project.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon"><i data-lucide="git-branch" style="width:20px;height:20px"></i></div>
+        <h3>Workflow Analysis</h3>
+        <p>Mapped existing workflows end-to-end to identify bottlenecks, redundancies, and automation opportunities.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div class="card-icon"><i data-lucide="line-chart" style="width:20px;height:20px"></i></div>
+        <h3>Reporting Optimization</h3>
+        <p>Analyzed report structures and delivery mechanisms to propose streamlined, automated output formats.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div class="card-icon"><i data-lucide="clipboard-list" style="width:20px;height:20px"></i></div>
+        <h3>Requirement Understanding</h3>
+        <p>Gathered and documented detailed functional requirements through stakeholder interviews and process observation.</p>
+      </div>
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon"><i data-lucide="arrow-up-circle" style="width:20px;height:20px"></i></div>
+        <h3>Process Improvement</h3>
+        <p>Applied process improvement methodologies to redesign the reporting workflow for maximum efficiency.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div class="card-icon"><i data-lucide="file-text" style="width:20px;height:20px"></i></div>
+        <h3>Structured Documentation</h3>
+        <p>Created comprehensive documentation including workflow diagrams, requirement specs, and process maps.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div class="card-icon"><i data-lucide="gauge" style="width:20px;height:20px"></i></div>
+        <h3>Operational Efficiency</h3>
+        <p>Measured and projected efficiency gains, establishing clear metrics to validate business value.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SKILLS ═══════════════════ -->
+<section class="section section-alt" id="skills">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Competencies</div>
+      <h2 class="section-title">Skills Demonstrated</h2>
+      <p class="section-desc">Key competencies applied throughout the project lifecycle.</p>
+    </div>
+    <div class="grid-2">
+      <div class="reveal reveal-delay-1">
+        <div class="skill-wrap"><div class="skill-label"><span>Analytical Thinking</span><span style="color:var(--blue-600);">95%</span></div><div class="skill-bar"><div class="skill-fill" data-width="95"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Data Analysis</span><span style="color:var(--blue-600);">90%</span></div><div class="skill-bar"><div class="skill-fill" data-width="90"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Workflow Analysis</span><span style="color:var(--blue-600);">92%</span></div><div class="skill-bar"><div class="skill-fill" data-width="92"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Structured Reporting</span><span style="color:var(--blue-600);">88%</span></div><div class="skill-bar"><div class="skill-fill" data-width="88"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Problem Solving</span><span style="color:var(--blue-600);">93%</span></div><div class="skill-bar"><div class="skill-fill" data-width="93"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Requirement Gathering</span><span style="color:var(--blue-600);">87%</span></div><div class="skill-bar"><div class="skill-fill" data-width="87"></div></div></div>
+        <div class="skill-wrap"><div class="skill-label"><span>Process Automation</span><span style="color:var(--blue-600);">85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+      </div>
+      <div class="reveal reveal-delay-2" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="display:flex;align-items:center;gap:16px;">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);flex-shrink:0;">
+            <i data-lucide="brain" style="width:22px;height:22px"></i>
+          </div>
+          <div><h3 style="font-size:15px;margin-bottom:2px;">Analytical Mindset</h3><p style="font-size:13px;">Breaking down complex processes into manageable, automatable components</p></div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:16px;">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);flex-shrink:0;">
+            <i data-lucide="eye" style="width:22px;height:22px"></i>
+          </div>
+          <div><h3 style="font-size:15px;margin-bottom:2px;">Attention to Detail</h3><p style="font-size:13px;">Ensuring data validation rules and edge cases are properly addressed</p></div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:16px;">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);flex-shrink:0;">
+            <i data-lucide="message-square" style="width:22px;height:22px"></i>
+          </div>
+          <div><h3 style="font-size:15px;margin-bottom:2px;">Stakeholder Communication</h3><p style="font-size:13px;">Translating technical capabilities into business value propositions</p></div>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:16px;">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);flex-shrink:0;">
+            <i data-lucide="puzzle" style="width:22px;height:22px"></i>
+          </div>
+          <div><h3 style="font-size:15px;margin-bottom:2px;">Systems Thinking</h3><p style="font-size:13px;">Understanding how automation impacts the broader HR ecosystem</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FUTURE ═══════════════════ -->
+<section class="section" id="future">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="section-label">Roadmap</div>
+      <h2 class="section-title">Future Enhancements</h2>
+      <p class="section-desc">Planned improvements to extend the system's capabilities.</p>
+    </div>
+    <div class="grid-5">
+      <div class="card reveal reveal-delay-1" style="text-align:center;padding:24px 16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-100),var(--blue-50));display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 14px;">
+          <i data-lucide="monitor" style="width:24px;height:24px"></i>
+        </div>
+        <h3 style="font-size:14px;">Interactive Dashboard</h3>
+        <p style="font-size:12px;margin-top:6px;">Real-time visual dashboards for HR metrics exploration</p>
+      </div>
+      <div class="card reveal reveal-delay-2" style="text-align:center;padding:24px 16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-100),var(--blue-50));display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 14px;">
+          <i data-lucide="radio" style="width:24px;height:24px"></i>
+        </div>
+        <h3 style="font-size:14px;">Real-time Reporting</h3>
+        <p style="font-size:12px;margin-top:6px;">Live data feeds with automatic report refresh</p>
+      </div>
+      <div class="card reveal reveal-delay-3" style="text-align:center;padding:24px 16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-100),var(--blue-50));display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 14px;">
+          <i data-lucide="server" style="width:24px;height:24px"></i>
+        </div>
+        <h3 style="font-size:14px;">Database Integration</h3>
+        <p style="font-size:12px;margin-top:6px;">Direct connection to HRIS and employee databases</p>
+      </div>
+      <div class="card reveal reveal-delay-4" style="text-align:center;padding:24px 16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-100),var(--blue-50));display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 14px;">
+          <i data-lucide="mail" style="width:24px;height:24px"></i>
+        </div>
+        <h3 style="font-size:14px;">Email Reports</h3>
+        <p style="font-size:12px;margin-top:6px;">Automated scheduled report delivery via email</p>
+      </div>
+      <div class="card reveal reveal-delay-5" style="text-align:center;padding:24px 16px;">
+        <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue-100),var(--blue-50));display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 14px;">
+          <i data-lucide="area-chart" style="width:24px;height:24px"></i>
+        </div>
+        <h3 style="font-size:14px;">Advanced Analytics</h3>
+        <p style="font-size:12px;margin-top:6px;">Predictive analytics and trend visualization</p>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:32px;text-align:center;">
+      <span style="font-size:13px;color:var(--gray-400);display:inline-flex;align-items:center;gap:8px;">
+        <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+        Phase 2 roadmap items prioritized by business impact
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CONCLUSION ═══════════════════ -->
+<section class="section section-alt" id="conclusion">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-header reveal">
+      <div class="section-label">Conclusion</div>
+      <h2 class="section-title">Key Takeaways</h2>
+      <p class="section-desc" style="margin:0 auto;">Summary of outcomes and business value delivered.</p>
+    </div>
+    <div class="conclusion-box reveal reveal-delay-1">
+      <p>Successfully transformed HR reporting from a manual, error-prone process into a reliable, automated workflow — delivering measurable improvements in efficiency, accuracy, and standardization.</p>
+    </div>
+    <div class="grid-4">
+      <div class="card reveal reveal-delay-1" style="text-align:center;">
+        <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 12px;">
+          <i data-lucide="zap" style="width:22px;height:22px"></i>
+        </div>
+        <h3 style="font-size:14px;">Improved Efficiency</h3>
+        <p style="font-size:12px;">Dramatically faster report generation through automation</p>
+      </div>
+      <div class="card reveal reveal-delay-2" style="text-align:center;">
+        <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 12px;">
+          <i data-lucide="hand" style="width:22px;height:22px"></i>
+        </div>
+        <h3 style="font-size:14px;">Reduced Manual Effort</h3>
+        <p style="font-size:12px;">Eliminated repetitive tasks from the HR team's workload</p>
+      </div>
+      <div class="card reveal reveal-delay-3" style="text-align:center;">
+        <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 12px;">
+          <i data-lucide="check-circle" style="width:22px;height:22px"></i>
+        </div>
+        <h3 style="font-size:14px;">Standardized Workflows</h3>
+        <p style="font-size:12px;">Consistent processes across all reporting cycles</p>
+      </div>
+      <div class="card reveal reveal-delay-4" style="text-align:center;">
+        <div style="width:48px;height:48px;border-radius:12px;background:var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600);margin:0 auto 12px;">
+          <i data-lucide="award" style="width:22px;height:22px"></i>
+        </div>
+        <h3 style="font-size:14px;">BA Outcomes Delivered</h3>
+        <p style="font-size:12px;">Workflow optimization with clear business value</p>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:40px;">
+      <span style="font-size:14px;color:var(--gray-400);">Thank you for your attention</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="site-footer">
+  Automated HR Data Reporting System — Case Study Presentation
+</footer>
+
+<script>
+  lucide.createIcons();
+
+  // ── Scroll Reveal ──
+  const revealElements = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate skill bars inside
+        entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  revealElements.forEach(el => revealObserver.observe(el));
+
+  // ── Active Nav Link on Scroll ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  function updateActiveNav() {
+    let current = '';
+    sections.forEach(section => {
+      const top = section.offsetTop - 100;
+      if (window.scrollY >= top) current = section.id;
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  updateActiveNav();
+
+  // ── Nav shadow on scroll ──
+  const topNav = document.getElementById('topNav');
+  window.addEventListener('scroll', () => {
+    topNav.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  // ── Mobile Menu ──
+  const mobileMenu = document.getElementById('mobileMenu');
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.add('open'));
+  document.getElementById('mobileMenuClose').addEventListener('click', () => mobileMenu.classList.remove('open'));
+  mobileMenu.addEventListener('click', (e) => {
+    if (e.target === mobileMenu) mobileMenu.classList.remove('open');
+  });
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+</script>
+</body>
+</html>
